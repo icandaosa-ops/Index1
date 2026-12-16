@@ -711,7 +711,7 @@ function rpc(fn, args) {
       return;
     }
     const url = (window.HS_CONFIG || {}).API_URL || '';
-    if (!url || /PEGAR/.test(url)) { rej(new Error('Falta configurar API_URL con la dirección /exec de Apps Script.')); return; }
+    if (!url || /PEGAR/.test(url)) { const e = new Error('Esta página todavía no está conectada al servidor: falta pegar la dirección del servidor de Apps Script (termina en /exec) en la línea 11 de index.html, donde dice PEGAR_AQUI.'); e.code = 'CONFIG'; rej(e); return; }
     const ctl = window.AbortController ? new AbortController() : null;
     const t = setTimeout(() => ctl && ctl.abort(), 45000);
     fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
@@ -759,7 +759,7 @@ function iniciar() {
   rpc('apiIniciar', [leerToken()]).then(r => {
     if (r && r.ok && r.data.token) { setSesion(r.data); arrancar(); }
     else mostrarLogin(r && !r.ok ? r.error : '', r && r.ok ? r.data.email : '');
-  }, e => mostrarLogin('No se pudo conectar con el servidor. ' + (e && e.message && /API_URL/.test(e.message) ? e.message : 'Verifique la conexión e intente nuevamente.')));
+  }, e => mostrarLogin(e && e.code === 'CONFIG' ? e.message : 'No se pudo conectar con el servidor. Verifique la conexión e intente nuevamente.'));
 }
 function tickReloj() { const r = $('#reloj'); if (r) { const p = partesAR(ahora()); r.textContent = p.d + '/' + p.m + ' · ' + p.H + ':' + p.M; } }
 function leerPref(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
